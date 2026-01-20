@@ -1,0 +1,92 @@
+syntax = "proto3";
+
+package store;
+
+// Product Service
+service ProductService {
+    rpc GetProduct(GetProductRequest) returns (ProductResponse);
+    rpc ListProducts(Empty) returns (ProductListResponse);
+    rpc CreateProduct(CreateProductRequest) returns (ProductResponse);
+}
+
+// Order Service
+service OrderService {
+    rpc GetOrder(GetOrderRequest) returns (OrderResponse);
+    rpc CreateOrder(CreateOrderRequest) returns (OrderResponse);
+    rpc ListOrders(Empty) returns (OrderListResponse);
+}
+
+// Inventory Service
+service InventoryService {
+    rpc GetStock(GetStockRequest) returns (StockResponse);
+    rpc UpdateStock(UpdateStockRequest) returns (StockResponse);
+    rpc ListStock(Empty) returns (StockListResponse);
+}
+
+// Common messages
+message Empty {}
+
+// Product messages
+message GetProductRequest {
+    int32 id = 1;
+}
+
+message CreateProductRequest {
+    string name = 1;
+    string description = 2;
+    float price = 3;
+}
+
+message ProductResponse {
+    int32 id = 1;
+    string name = 2;
+    string description = 3;
+    float price = 4;
+}
+
+message ProductListResponse {
+    repeated ProductResponse products = 1;
+}
+
+// Order messages
+message GetOrderRequest {
+    int32 id = 1;
+}
+
+message CreateOrderRequest {
+    int32 product_id = 1;
+    int32 quantity = 2;
+}
+
+message OrderResponse {
+    int32 id = 1;
+    int32 product_id = 2;
+    string product_name = 3;
+    int32 quantity = 4;
+    float total_price = 5;
+    string status = 6;
+}
+
+message OrderListResponse {
+    repeated OrderResponse orders = 1;
+}
+
+// Stock messages
+message GetStockRequest {
+    int32 product_id = 1;
+}
+
+message UpdateStockRequest {
+    int32 product_id = 1;
+    int32 quantity = 2;
+}
+
+message StockResponse {
+    int32 product_id = 1;
+    string product_name = 2;
+    int32 quantity = 3;
+}
+
+message StockListResponse {
+    repeated StockResponse stocks = 1;
+}

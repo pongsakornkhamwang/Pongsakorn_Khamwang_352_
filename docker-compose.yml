@@ -1,0 +1,68 @@
+services:
+  # Product Service - Port 8001, gRPC 50051
+  product_service:
+    build:
+      context: .
+      dockerfile: product_service/Dockerfile
+    ports:
+      - "8001:8001"
+      - "50051:50051"
+    networks:
+      - store_network
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # Order Service - Port 8002, gRPC 50052
+  order_service:
+    build:
+      context: .
+      dockerfile: order_service/Dockerfile
+    ports:
+      - "8002:8002"
+      - "50052:50052"
+    environment:
+      - PRODUCT_SERVICE_HOST=product_service
+      - PRODUCT_SERVICE_GRPC_PORT=50051
+    depends_on:
+      - product_service
+    networks:
+      - store_network
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8002/health')" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # Inventory Service - Port 8003, gRPC 50053
+  inventory_service:
+    build:
+      context: .
+      dockerfile: inventory_service/Dockerfile
+    ports:
+      - "8003:8003"
+      - "50053:50053"
+    environment:
+      - PRODUCT_SERVICE_HOST=product_service
+      - PRODUCT_SERVICE_GRPC_PORT=50051
+      - ORDER_SERVICE_HOST=order_service
+      - ORDER_SERVICE_GRPC_PORT=50052
+    depends_on:
+      - product_service
+      - order_service
+    networks:
+      - store_network
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8003/health')" ]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+networks:
+  store_network:
+    driver: bridge
